@@ -12,3 +12,4 @@ known-first-party = ["honesty_kit", "engine", "data", "data_ohlc", "audit_core"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
