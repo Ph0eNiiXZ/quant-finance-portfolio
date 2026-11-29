@@ -5,3 +5,7 @@ __pycache__/
 *.log
 /.pytest_cache/
 *.parquet
+# outputs written next to each script when you run it
+projects/**/*.csv
+projects/**/*.png
+projects/**/*.npy

@@ -1,4 +1,4 @@
-# Project 8: IPO day-1 shape and when it's safe to enter (28 Nov 2026)
+# 08 IPO day one and entry timing
 
 **In one line: the day-1 shape is a coin flip that nothing known at the open predicts, and there's no "safe" entry point. At every entry from day 1 to a year later, the typical IPO trails QQQ over the next year.**
 
@@ -21,11 +21,11 @@
   - The day's high comes in the first hour 41% of the time and in the last hour 14% of the time.
   - The day's low comes in the first hour 53% of the time.
   - The first hour tells you nothing about the rest of the day (correlation 0.05).
-- **Can it be predicted at the open?** No. A walk-forward test on 528 IPOs from 2016 to 2026 used IPO "heat" (how the last 10 IPOs did), the number of recent IPOs, QQQ's last month and volatility, the open price, the sector and the exchange. The AUC was 0.51 for logistic regression and 0.48 for LightGBM, the same as guessing.
+- **Can it be predicted at the open?** No. A walk-forward test on 528 IPOs from 2016 to 2026 used IPO "heat" (how the last 10 IPOs did), the number of recent IPOs, QQQ's last month and volatility, the open price, the sector and the exchange. The AUC was 0.51 for logistic regression and 0.49 for LightGBM, the same as guessing.
 - A huge day-1 pop is a warning sign. IPOs that close more than 30% above the open have a median of −79% a year later, and only 15% beat QQQ.
 
 ## B. When is it "safe" to enter? (hold 1 year after entry, vs QQQ over the same dates)
-![life curve](ipo_life_curve.png)
+![life curve](../../charts/08_ipo_life_curve.png)
 
 | Entry | IPOs | Median 1y return | Average vs QQQ | Beat QQQ | Lost half |
 |---|---|---|---|---|---|
@@ -43,13 +43,18 @@
 - 61% of IPOs are below their day-1 close a year later. The typical one falls 63% from its peak at some point in that year.
 - It depends heavily on when: IPOs from 2012-20 were roughly even with the market, while IPOs from 2021-25 lost a median 60-80% in their first year. Big winners exist (ARM, RDDT, KRMN and BTSG all doubled or more), but they are the minority that lifts the average.
 
-## Honest caveats
+## Caveats
 - The list covers only companies still listed today. IPOs that went bust and delisted are missing, so the real picture is worse.
 - The IPO list misses some names, for example CoreWeave, because it relies on our SEC company snapshot.
 - Hourly results rest on only 104 recent IPOs.
+- **Audit (29 Nov 2026):** the IPO "heat" feature used to average the last 10 IPOs by row order, which could include another IPO listing on the same day, whose day-1 result isn't known at the open. It now uses only IPOs from earlier days. AUCs were 0.51 and 0.48 before and 0.51 and 0.49 after.
 
 ## What it means
 - Don't try to trade the day-1 shape. Nothing seen at the open forecasts it.
 - For IPOs there is no safe moment, only less bad ones. If you want one anyway, stick to big deals, skip anything that popped more than 30% on day 1, and waiting about a year is the smallest handicap.
 
-Files: `ipo_list.py` (list + downloads), `analyse.py` (shapes, prediction, entries), `extra.py` (by year, hourly), `big.py` (by size), `chart.py`; tables `ipo_list.csv`, `ipo_table.csv`, `day1_shapes.csv`, `entry_scores.csv`, `entry_scores_by_size.csv`, `day1_hourly.csv`, `life_curve.csv`.
+## Run
+```bash
+python ipo_list.py && python analyse.py && python extra.py && python big.py     # needs project 06's company data and 07's qqq.parquet
+```
+Writes `ipo_list.csv`, `ipo_table.csv`, `day1_shapes.csv`, `entry_scores.csv`, `entry_scores_by_size.csv`, `day1_hourly.csv` and `life_curve.csv`. The chart is made by `charts/make_charts.py`.
