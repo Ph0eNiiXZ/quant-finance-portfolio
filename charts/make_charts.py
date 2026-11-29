@@ -264,6 +264,48 @@ def chart08():
     save(fig, "08_ipo_life_curve.png")
 
 
+def chart09():
+    if not need("09_moonshot_mc/out/summary_base.csv", "09_moonshot_mc/out/real_check.csv"):
+        return
+    S = pd.read_csv(os.path.join(P, "09_moonshot_mc/out/summary_base.csv"), index_col=0)
+    Q = pd.read_csv(os.path.join(P, "09_moonshot_mc/out/real_check.csv")).set_index("rule")
+    rows = [
+        ("C1 best picker top 10", "ML picker, top 10"),
+        ("C1 best picker top 50", "ML picker, top 50"),
+        ("R7 let winners run", "Let winners run"),
+        ("R3 top 50 momentum", "Momentum, top 50"),
+        ("R8 80% index + 20% top 10", "80% index + 20% picks"),
+    ]
+    y = np.arange(len(rows))[::-1]
+    sim = [100 * S.loc[r, "median_vs_B1"] for r, _ in rows]
+    real = [100 * Q.loc[r, "end_vs_QQQ"] for r, _ in rows]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
+    a.barh(y, np.minimum(sim, 100), color=BLUE, height=0.6)
+    a.set_yticks(y, [lab for _, lab in rows])
+    for yy, v in zip(y, sim):
+        a.text(min(v, 100) + 2 if v >= 0 else 2, yy, f"{v:+.0f}%", va="center", fontsize=9)
+    a.axvline(0, color="#555", lw=1)
+    a.set_xlim(-10, 130)
+    a.set_xlabel("median end value vs the simulated index, %")
+    a.set_title("Simulation: 1,000 15-year markets", fontweight="normal")
+    b.barh(y, real, color=ORANGE, height=0.6)
+    for yy, v in zip(y, real):
+        b.text(v + 1.5, yy, f"{v:+.0f}%", va="center", ha="left", fontsize=9, color="white")
+    b.axvline(0, color="#555", lw=1)
+    b.set_xlim(-85, 5)
+    b.set_xlabel("end value vs QQQ DCA, %")
+    b.set_title("Real US stocks, 2012-2026", fontweight="normal")
+    fig.suptitle(
+        "09  Moonshot Monte Carlo: winners in the simulation, losers in real data", x=0.01, ha="left", fontweight="bold"
+    )
+    save(
+        fig,
+        "09_moonshot_mc.png",
+        "The ML picker's simulated result (+269%) is cut off at 100%. "
+        "Same rules, same costs, monthly DCA, trades filled the day after each signal.",
+    )
+
+
 if __name__ == "__main__":
-    for f in (chart01, chart02, chart03, chart04, chart05, chart06, chart07, chart08):
+    for f in (chart01, chart02, chart03, chart04, chart05, chart06, chart07, chart08, chart09):
         f()
