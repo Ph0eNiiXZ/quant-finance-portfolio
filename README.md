@@ -1,8 +1,8 @@
-# Honest quant research: eight projects on free data
+# Honest quant research: nine projects on free data
 
 ![tests](https://github.com/Ph0eNiiXZ/quant-finance-portfolio/actions/workflows/tests.yml/badge.svg)
 
-Eight end-to-end quantitative finance projects. Each one answers a real question about a long-term investing plan, and together they show **how to tell a real edge from a lucky backtest**. Every result goes through the same honesty checks: multiple testing, overfitting and block-bootstrap confidence intervals. Most of the clever ideas fail, and the write-ups say so.
+Nine end-to-end quantitative finance projects. Each one answers a real question about a long-term investing plan, and together they show **how to tell a real edge from a lucky backtest**. Every result goes through the same honesty checks: multiple testing, overfitting and block-bootstrap confidence intervals. Most of the clever ideas fail, and the write-ups say so.
 
 **Stack:** Python (numpy, pandas, scipy, statsmodels, arch), PySpark (window functions, as-of joins, MLlib), LightGBM, matplotlib.
 **Data:** free only. Yahoo Finance prices, SEC XBRL filings through the `data.sec.gov` frames API, and Cboe VIX/VXN.
@@ -18,6 +18,7 @@ Eight end-to-end quantitative finance projects. Each one answers a real question
 | 06 | [PySpark ML stock ranker](projects/06_ml_ranker) | Can ML pick stocks that beat the index? | A small real signal (IC 0.02–0.03) that's gone after costs |
 | 07 | [Spotting future 10x stocks](projects/07_moonshot) | Can we flag the next tenbagger in advance? | Volatility raises the hit rate 6x, but the basket still trails QQQ |
 | 08 | [IPO day one and entry timing](projects/08_ipo) | Can day one be predicted, and when is an IPO safe to buy? | Day one is a coin flip, and no entry point beats QQQ |
+| 09 | [Moonshot Monte Carlo](projects/09_moonshot_mc) | In a simulated market with hidden moonshots, which picking rules win, and do they win for real? | Several win in the simulation; all lose to QQQ on real stocks, by 41–75% |
 
 Each project folder has its own README with the method, full results, caveats and run commands.
 
@@ -27,7 +28,7 @@ honesty_kit/        the statistics toolkit: Sharpe error bars, deflated Sharpe, 
 common/data.py      Yahoo price download with an on-disk cache
 common/engine.py    monthly DCA test bench: deposits, trades the day after each signal, costs, drift
 projects/NN_*/      one folder per project; scripts are numbered in run order in each README
-charts/             the eight charts below, rebuilt from project outputs by charts/make_charts.py
+charts/             the nine charts below, rebuilt from project outputs by charts/make_charts.py
 tests/              pytest checks of the toolkit and the test bench against known answers
 ```
 
@@ -109,6 +110,13 @@ An IPO list built from free data: 651 NYSE/Nasdaq IPOs from 2008 onward, each ma
 
 Only 46% of IPOs close above their first open, and a walk-forward model can't predict the direction at the open (AUC 0.51). Every entry tested, from the day-1 open to a year later, trails QQQ over the next year by 20–28 points on average. The typical IPO is down 22% a year later.
 
+## 09 Moonshot Monte Carlo
+A simulated US market (regimes, crashes, rate shocks, sector booms and busts, fat tails, spikes, takeovers, bankruptcies and IPOs) with a hidden set of true moonshots, calibrated to the real panel: 10x within 3 years in 0.44% of stock-months (real 0.39%). Twelve pre-registered rules run as monthly DCA over 1,000 simulated 15-year histories, then the best ones run on real stocks with the same code.
+
+![moonshot monte carlo](charts/09_moonshot_mc.png)
+
+In the simulation, letting winners run beats the index in 84% of histories, and a picker trained on the true moonshot labels in 95%. On real stocks from 2012 to 2026 every rule loses to QQQ DCA, by 41–75%. Future 10x stocks are about as findable in real data (AUC 0.68) as in the simulation (0.74). But in the simulation the findable bucket earns more on average, while in real data it is mostly volatile stocks that lose. Matching base rates isn't enough to make a simulation honest.
+
 ---
 
 ## Reproduce
@@ -126,14 +134,16 @@ Then run each project's scripts in the order given in its README. Roughly:
 | 06 | SEC + Yahoo downloads (hours the first time), Java for PySpark | ~7 min after downloads |
 | 07 | 06 | ~1 min |
 | 08 | 06, 07 | ~1 min |
+| 09 | 06, 07 | ~35 min (1,000 simulated histories plus sensitivity runs) |
 
 Finally, `python charts/make_charts.py` rebuilds every chart. Raw downloads are cached in `.cache/`, and outputs are written next to each script (they are git-ignored). Results move slightly as Yahoo revises its history. Every number in this README was produced by the code in this repository on 29 Nov 2026.
 
 ## Known limitations
-- **Survivorship (06, 07, 08):** the stock universe is companies listed today, so delisted stocks are missing. This flatters stock picking and IPOs, which makes the negative conclusions stronger.
+- **Survivorship (06, 07, 08, and the real-data check in 09):** the stock universe is companies listed today, so delisted stocks are missing. This flatters stock picking and IPOs, which makes the negative conclusions stronger.
 - **Fundamentals (06):** SEC frames carry the latest reported values, which may include restatements. The 120-day availability lag is conservative but not exact.
 - **Index history:** before the ETFs existed, the backtests use price indices (Nasdaq-100, S&P 500) with estimated dividends or none. This affects every rule equally.
 - **Synthetic 2x fund:** daily 2x returns minus T-bill + 0.5% on the borrowed half and a 0.95% fee. Real funds track slightly differently.
+- **Simulation (09):** one set of assumptions about how markets work. The real-data check is the verdict, not the simulated results.
 - **Factors (03):** the factors are ETF long-short proxies, not the academic Fama-French series.
 
 ## Audit log (29 Nov 2026)
