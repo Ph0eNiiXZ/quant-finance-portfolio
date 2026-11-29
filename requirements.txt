@@ -1,0 +1,12 @@
+numpy
+pandas
+scipy
+statsmodels
+arch
+matplotlib
+requests
+pyarrow
+scikit-learn
+lightgbm
+pyspark==3.5.3
+pytest
