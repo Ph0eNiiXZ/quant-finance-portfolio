@@ -1,0 +1,15 @@
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+# E402: scripts set sys.path before importing the shared modules; E501: long result-printing lines
+ignore = ["E402", "E501", "E731", "E741", "B007", "B023", "B905"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["honesty_kit", "engine", "data", "data_ohlc", "audit_core"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
